@@ -252,6 +252,20 @@ void presenter() {
     none.hasMetres = false;
     CHECK(!p.step(&none, 30, v) && !p.step(&none, 32.9, v));
     CHECK(p.step(&none, 33.1, v) && v.distance == "-" && v.unit.empty());
+    // A bare "0" before a maneuver's distance is not shown for 3 s: nothing yet, or what shows stays (#431, #474).
+    p.reset();
+    Maneuver zero = near;
+    zero.distanceText = "0";
+    zero.hasMetres = false;
+    CHECK(!p.step(&zero, 34, v) && !p.step(&far, 35, v) && !p.step(&zero, 36, v));
+    CHECK(p.step(&near, 37, v) && v.distance == "800");
+    zero.road = "Rue B";
+    CHECK(p.step(&zero, 37.5, v) && v.street == "Rue A" && v.distance == "800");
+    CHECK(p.step(&zero, 40.4, v) && v.street == "Rue A");
+    CHECK(p.step(&zero, 40.6, v) && v.street == "Rue B" && v.distance == "0");
+    // Near the turn, a 0 is one.
+    const Maneuver close = maneuverOf(8, "Rue B", 20, "20", kUnitMetres);
+    CHECK(p.step(&close, 41.2, v) && p.step(&zero, 42, v) && v.distance == "0");
     // Miles stay miles; a roundabout's exit goes before the street.
     p.reset();
     const Maneuver miles = maneuverOf(34, "Main St", 700, "0.4", kUnitMilesTenths);

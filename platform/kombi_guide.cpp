@@ -66,7 +66,7 @@ void Guide::step(const Maneuver* next, double now, const char* whyNone) {
     }
     gap_.end();
     Maneuver m = *next;
-    if (holdForApproach(m) || !settleDistance(m, now)) {
+    if (zero_.holds(m, now, settings_.firstDistanceS) || holdForApproach(m) || !settleDistance(m, now)) {
         return;
     }
     fitForCluster(m);
@@ -165,6 +165,10 @@ void Guide::fitForCluster(Maneuver& m) const {
     }
     if (settings_.approachMiles > 0 && m.distanceText != "-") {
         shortDistance(m, settings_.distanceChars, text, unit);
+        // "1,5" from a phone in Spanish or French: the BMW navigation writes "1.5" on this cluster (#474).
+        if (text.size() >= 3 && text[text.size() - 2] == ',') {
+            text[text.size() - 2] = '.';
+        }
         m.distanceText = text;
         m.distanceUnit = unit;
     }
@@ -375,6 +379,7 @@ void Guide::forget() {
     showing_ = false;
     shown_ = Maneuver();
     lastDistance_ = Maneuver();
+    zero_.forget();
     gap_.end();
     noDistance_.end();
     sentAny_ = false;

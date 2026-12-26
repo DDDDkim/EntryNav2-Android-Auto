@@ -518,6 +518,7 @@ HudPresenter::HudPresenter(const GuideSettings& settings)
       distanceAt_(0) {}
 
 void HudPresenter::reset() {
+    zero_.forget();
     showing_ = false;
     gapOn_ = false;
     noDistanceOn_ = false;
@@ -541,6 +542,10 @@ bool HudPresenter::step(const Maneuver* next, double now, HudView& view) {
     }
     gapOn_ = false;
     Maneuver m = *next;
+    if (zero_.holds(m, now, settings_.firstDistanceS)) {
+        view = view_;
+        return showing_;  // what shows stays
+    }
     double metres;
     if (settings_.approachMiles > 0 && metresToManeuver(m, metres)) {
         const bool same = showing_ && m.sameTurn(turn_);

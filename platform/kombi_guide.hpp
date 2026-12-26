@@ -147,6 +147,7 @@ private:
     bool inPlaceOk_;           // false once the cluster refused an update in place, until the next clear
     Maneuver lastDistance_;
     double distanceAt_;
+    BareZero zero_;
     Since gap_;         // no guidance
     Since noDistance_;  // a maneuver without a distance yet
 

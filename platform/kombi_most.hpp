@@ -172,6 +172,7 @@ private:
     bool showing_;
     HudView view_;
     Maneuver turn_;  // the maneuver shown
+    BareZero zero_;
     bool gapOn_, noDistanceOn_;
     double gapAt_, noDistanceAt_, distanceAt_;
 };

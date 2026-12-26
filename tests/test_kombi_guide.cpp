@@ -354,6 +354,56 @@ void approach() {
     }
 }
 
+// A phone's bare "0" (no metres) before a maneuver's distance, or while it reroutes: not shown for 3 s (#474).
+void bareZero() {
+    const int kM = evo::kombi::kUnitMetres, kKm = evo::kombi::kUnitKilometres;
+    GuideSettings s;
+    s.distanceEveryS = 0;
+    {
+        // The next maneuver starts with it: the last one stays until the distance comes.
+        Rig r(s);
+        r.tick(0, Step(7, "A"), 200, "200", kM);
+        r.tick(5, Step(7, "A"), 20, "20", kM);
+        CHECK(r.lastDistance() == "20" && r.lastRoad() == "A");
+        const size_t before = r.count();
+        r.tick(6, Step(8, "B"), -1, "0", kM);
+        r.tick(8, Step(8, "B"), -1, "0", kM);
+        CHECK(r.count() == before && r.guide.showing());
+        r.tick(8.5, Step(8, "B"), 600, "600", kM);
+        CHECK(r.lastDistance() == "600" && r.lastRoad() == "B");
+        // The same one again while the phone reroutes: 600 stays; near the turn, a 0 is one.
+        r.tick(9, Step(8, "B"), -1, "0", kM);
+        CHECK(r.lastDistance() == "600");
+        r.tick(10, Step(8, "B"), 590, "590", kM);
+        r.tick(30, Step(8, "B"), 40, "40", kM);
+        r.tick(31, Step(8, "B"), -1, "0", kM);
+        CHECK(r.lastDistance() == "0");
+    }
+    {
+        // Nothing shown and a turn far away: no arrow for its first moments.
+        Rig r(s);
+        r.tick(0, Step(7, "A"), -1, "0", kM);
+        r.tick(2, Step(7, "A"), 39000, "39", kKm);
+        CHECK(!r.guide.showing() && r.count() == 0);
+        // Still nothing else after 3 s: shown as the phone says it, and the next one waits its own 3 s.
+        r.tick(10, Step(7, "A"), -1, "0", kM);
+        r.tick(12.9, Step(7, "A"), -1, "0", kM);
+        CHECK(!r.guide.showing());
+        r.tick(13.1, Step(7, "A"), -1, "0", kM);
+        CHECK(r.guide.showing() && r.lastDistance() == "0");
+        r.tick(14, Step(8, "B"), -1, "0", kM);
+        CHECK(r.lastRoad() == "A");
+        r.tick(17.1, Step(8, "B"), -1, "0", kM);
+        CHECK(r.lastRoad() == "B");
+    }
+    {
+        // The decimal point, as the BMW navigation writes it.
+        Rig r(s);
+        r.tick(0, Step(7, "A"), 1500, "1,5", evo::kombi::kUnitKilometresTenths);
+        CHECK(r.lastDistance() == "1.5");
+    }
+}
+
 std::vector<kombitest::Lane> junction(int k) {
     std::vector<kombitest::Lane> l;
     if (k == 0) {
@@ -702,13 +752,15 @@ int main() {
     distancesAndNames();
     graceAndYield();
     approach();
+    bareZero();
     lanesWithGraphs();
     lanesInPlace();
     noRoadInLog();
     refusedPastTheNextManeuver();
     refusedLaneRow();
     puts(
-        "PASS kombi guide: in place and whole graphs, distances, lanes and positions, grace, approach, refusals, "
+        "PASS kombi guide: in place and whole graphs, distances, lanes and positions, grace, approach, a phone's bare "
+        "0, refusals, "
         "roundabout exit in iDrive's language, no road name in the log, the next maneuver's part after a refusal past "
         "it, no lanes after a refused lane model");
     return 0;
