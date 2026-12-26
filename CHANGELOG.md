@@ -13,6 +13,43 @@ QEMU with the car's libraries).
 
 ## [Unreleased]
 
+## [1.2.0-rc.8] - 2026-12-26 · PC
+
+Release candidate. For a driver: Android Auto's arrow, street and distance on the head-up display of a MINI whose
+cluster refused them until now, seen by the owner of a Cooper SE with the test build 1.2.0-alpha.1. On every cluster, no
+more "0 m" before a maneuver's distance. Over USB, a phone that the car's own service keeps after a drop is tried again,
+and the log says which USB error ended a session. All of it but the MINI's arrows was tested on PC only. 1.2.0-alpha.1
+was that test build, published from a side branch. Installs from a USB stick on a car that runs 0.13.0-rc.10 or later.
+
+### Changed
+
+- The service log says which USB error ended a session over the cable, as in "read failed (Protocol error)", and the USB
+  guide says what to try when Android Auto drops and comes back again and again: most often the cable, the phone's port
+  or the power ([#473](https://github.com/Jiraiya43/EntryNav2-Android-Auto/issues/473), [discussion
+  #463](https://github.com/Jiraiya43/EntryNav2-Android-Auto/discussions/463)). Tested on PC only
+  ([#479](https://github.com/Jiraiya43/EntryNav2-Android-Auto/pull/479)).
+- The compatibility page gives the cluster coding with which an F40 without BMW's navigation shows the arrows, reported
+  by arthurf40 ([#305](https://github.com/Jiraiya43/EntryNav2-Android-Auto/issues/305))
+  ([#477](https://github.com/Jiraiya43/EntryNav2-Android-Auto/pull/477)).
+
+### Fixed
+
+- Cluster and head-up display arrows on a MINI whose cluster refuses the size reads of its fields (error 0x41): they are
+  asked again at once in packets, as the BMW navigation sends its calls, then everything goes that way. Seen on the
+  head-up display of a MINI Cooper SE of 2022 by its owner, triplese, who also found the lead
+  ([#431](https://github.com/Jiraiya43/EntryNav2-Android-Auto/issues/431)); a Countryman F60
+  ([#316](https://github.com/Jiraiya43/EntryNav2-Android-Auto/issues/316)) and an F56 JCW
+  ([#88](https://github.com/Jiraiya43/EntryNav2-Android-Auto/issues/88)) refuse the same way and are still to be tried.
+  Nothing changes on the other clusters ([#476](https://github.com/Jiraiya43/EntryNav2-Android-Auto/pull/476)).
+- A maneuver no longer starts at "0 m" on the cluster: phones send a bare 0 for a second or two before its distance, and
+  while they reroute, which could also show an arrow for a turn still far away. On a G series cluster, "1,5" from a
+  phone in Spanish or French is written "1.5", as the BMW navigation does. Found by xexu059, co-author
+  ([#474](https://github.com/Jiraiya43/EntryNav2-Android-Auto/issues/474)). Tested on PC only
+  ([#478](https://github.com/Jiraiya43/EntryNav2-Android-Auto/pull/478)).
+- Over USB, Android Auto no longer gives up for good when the car's own USB service keeps the phone through three
+  resets, as it can after a drop: it tries again after 30 seconds, four times at most. Tested on PC only
+  ([#480](https://github.com/Jiraiya43/EntryNav2-Android-Auto/pull/480)).
+
 ## [1.2.0-rc.7] - 2026-12-23 · PC
 
 Release candidate. For a driver, with *Android Auto sound*: the music no longer stays paused when the car takes it over
@@ -1349,7 +1386,8 @@ First public release. Tried in a 2019 BMW G20, iDrive software `202111011321`.
   been followed in a car.
 - See the [known limitations](ROADMAP.md#known-limits).
 
-[Unreleased]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/compare/v1.2.0-rc.7...HEAD
+[Unreleased]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/compare/v1.2.0-rc.8...HEAD
+[1.2.0-rc.8]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/releases/tag/v1.2.0-rc.8
 [1.2.0-rc.7]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/releases/tag/v1.2.0-rc.7
 [1.2.0-rc.5]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/releases/tag/v1.2.0-rc.5
 [1.2.0-rc.4]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/releases/tag/v1.2.0-rc.4
