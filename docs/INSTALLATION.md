@@ -56,7 +56,8 @@ df -k /
 
 The `V=` line holds for the whole SSH session, step 3 included: after reconnecting, type it again.
 
-Every file must answer `OK`, and at least 16 MB must be free (`Available` column, in KB). Then the head unit's loader
+Every file must answer `OK`, and at least 16 MB must be free: `1K-blocks` minus `Used`, in KB. `Available` may be lower,
+even 0: it leaves out what Linux keeps for root, and the installation runs as root. Then the head unit's loader
 checks that every library and every function used exists, without running anything, and `aa-supervisor --compat`
 rehearses the start of Android Auto:
 
