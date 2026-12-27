@@ -13,6 +13,47 @@ QEMU with the car's libraries).
 
 ## [Unreleased]
 
+## [1.2.0-rc.10] - 2026-12-28 · PC
+
+Release candidate. For a driver: wireless Android Auto should come about 5 seconds sooner on the starts where the phone
+reaches the car late; calls and Bluetooth audio that drop during a drive are asked for in the way the car accepts, which
+was not the case until now; the Assistant should no longer miss the first words of an answer to its own question; the
+update from a USB stick no longer refuses a unit whose system partition is nearly full. All of it was tested on PC only.
+Installs from a USB stick on a car that runs 0.13.0-rc.10 or later.
+
+### Added
+
+- Wireless Android Auto sooner when the phone's Bluetooth audio comes late: the car refuses the phone's Android Auto
+  link until that audio is connected, and the phone tries again every 5 seconds only. The service now asks for the audio
+  when the car refuses the link. Never for a phone that didn't try to open Android Auto, nor while another phone plays.
+  Found by xexu059, co-author ([#496](https://github.com/Jiraiya43/EntryNav2-Android-Auto/issues/496)). Tested on PC
+  only ([#499](https://github.com/Jiraiya43/EntryNav2-Android-Auto/pull/499)).
+
+### Changed
+
+- When the phone leaves the USB bus, the log says what the car's kernel saw on the port, such as interference or a
+  reset, in the line that was already there, and never the phone's name or serial number. Asked for by Tishkin
+  ([#487](https://github.com/Jiraiya43/EntryNav2-Android-Auto/issues/487)). Tested on PC only
+  ([#495](https://github.com/Jiraiya43/EntryNav2-Android-Auto/pull/495)).
+- The compatibility page says that *Android Auto sound* works in an X2 F39 of 2018 without Wi-Fi, tried by amartinp55
+  with 1.2.0-alpha.2 ([discussion #463](https://github.com/Jiraiya43/EntryNav2-Android-Auto/discussions/463)).
+
+### Fixed
+
+- The phone's calls and Bluetooth audio, when they drop while wireless Android Auto runs, are connected again: the
+  request sent since 0.13.0-rc.12 is one the car refuses for calls and audio, every time in the logs received. The
+  service now asks as BMW's own Bluetooth service does. Tested on PC only
+  ([#497](https://github.com/Jiraiya43/EntryNav2-Android-Auto/pull/497)).
+- With *Android Auto sound*, the Assistant hears the first words of an answer to its own question: the car's microphone
+  stayed busy while the route of its voice was kept, 1.5 seconds too long. Reported by xexu059, co-author
+  ([#415](https://github.com/Jiraiya43/EntryNav2-Android-Auto/issues/415),
+  [#496](https://github.com/Jiraiya43/EntryNav2-Android-Auto/issues/496)). Tested on PC only
+  ([#498](https://github.com/Jiraiya43/EntryNav2-Android-Auto/pull/498)).
+- The update from a USB stick no longer refuses a unit whose system partition is nearly full: it counts the space that
+  Linux keeps for the system, which it may use, and the installation guide says how to read it ([discussion
+  #486](https://github.com/Jiraiya43/EntryNav2-Android-Auto/discussions/486)). Tested on PC only
+  ([#494](https://github.com/Jiraiya43/EntryNav2-Android-Auto/pull/494)).
+
 ## [1.2.0-rc.9] - 2026-12-27 · PC
 
 Release candidate. For a driver: the *Android Auto sound* box now works in cars without BMW's CarPlay, those without
@@ -1414,7 +1455,8 @@ First public release. Tried in a 2019 BMW G20, iDrive software `202111011321`.
   been followed in a car.
 - See the [known limitations](ROADMAP.md#known-limits).
 
-[Unreleased]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/compare/v1.2.0-rc.9...HEAD
+[Unreleased]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/compare/v1.2.0-rc.10...HEAD
+[1.2.0-rc.10]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/releases/tag/v1.2.0-rc.10
 [1.2.0-rc.9]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/releases/tag/v1.2.0-rc.9
 [1.2.0-rc.8]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/releases/tag/v1.2.0-rc.8
 [1.2.0-rc.7]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/releases/tag/v1.2.0-rc.7
