@@ -642,6 +642,57 @@ int main() {
         link.closeLink();
     }
     {
+        // Before any session, the car refuses the phone's Android Auto link (status 4): the phone's audio is asked for
+        // 1 s later, again after a failure, no more once it is connected (phone_audio_start.hpp).
+        evo::AlpsSppLink link;
+        CHECK(link.start(5));
+        fake.connectRequests = 0;
+        {
+            std::lock_guard<std::mutex> lock(fake.mu);
+            fake.connected.clear();
+            fake.connectError = "org.bluez.Error.Failed";
+        }
+        link.keepPhoneAudio(false, evo::monoMs());
+        fake.device(true, 1, 1, 4);  // another serial link of the phone, refused too: not Android Auto's
+        sleepMs(50);
+        link.keepPhoneAudio(false, evo::monoMs() + 3000);
+        sleepMs(30);
+        CHECK(fake.connectRequests == 0);
+        fake.device(true, 5, 1, 4);
+        sleepMs(50);
+        const uint32_t refused = evo::monoMs();
+        link.keepPhoneAudio(false, refused + 500);
+        sleepMs(30);
+        CHECK(fake.connectRequests == 0);
+        link.keepPhoneAudio(false, refused + 1000);
+        CHECK(fake.awaitCount(fake.connectRequests, 1));
+        sleepMs(50);
+        {
+            std::lock_guard<std::mutex> lock(fake.mu);
+            CHECK(fake.connected.size() == 1 && fake.connected[0] == 4);
+            fake.connectError.clear();
+        }
+        link.keepPhoneAudio(false, refused + 1250);  // 1.5 s after the failure, not before
+        sleepMs(30);
+        CHECK(fake.connectRequests == 1);
+        link.keepPhoneAudio(false, refused + 3000);
+        CHECK(fake.awaitCount(fake.connectRequests, 2));
+        sleepMs(50);
+        fake.device(true, 5, 1, 4);  // refused once more, the audio there: nothing
+        sleepMs(50);
+        link.keepPhoneAudio(false, refused + 9000);
+        sleepMs(30);
+        CHECK(fake.connectRequests == 2);
+        fake.device(false, 0, 4, 0, 4);  // the audio is lost: the next refused link asks for it
+        fake.device(true, 5, 1, 4);
+        sleepMs(50);
+        link.keepPhoneAudio(false, evo::monoMs() + 1000);
+        CHECK(fake.awaitCount(fake.connectRequests, 3));
+        fake.device(true, 5);  // the link opens: the rest is phone_audio_recall.hpp's
+        CHECK(link.waitLink(1000) >= 0);
+        link.closeLink();
+    }
+    {
         CHECK(evo::queryAlpsServiceUid() == static_cast<int>(getuid()));
         evo::AlpsSppLink link;
         CHECK(link.start(2));

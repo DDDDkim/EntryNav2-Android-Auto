@@ -16,6 +16,7 @@
 
 #include "evo_log.hpp"
 #include "phone_audio_recall.hpp"
+#include "phone_audio_start.hpp"
 
 namespace evo {
 namespace {
@@ -130,6 +131,8 @@ struct AlpsSppLink::Impl {
     PhoneAudioRecall recall;      // its calls and audio, asked for again while a wireless session runs
     dbus_uint32_t connectSerial;  // of our last request for its calls or audio until answered; 0: none waits
     uint64_t connectFunction;     // what that request asked for
+    PhoneAudioStart starting;     // a phone's audio, asked for when the car refuses its Android Auto link
+    bool connectAtStart;          // the last request came from there
     unsigned loopLines;           // lines of the other serial links that close and open again (see below)
 
     Impl()
@@ -161,6 +164,7 @@ struct AlpsSppLink::Impl {
           phoneKnown(false),
           connectSerial(0),
           connectFunction(0),
+          connectAtStart(false),
           loopLines(0) {
         memset(phone, 0, sizeof(phone));
         pair[0] = pair[1] = -1;
@@ -266,7 +270,10 @@ struct AlpsSppLink::Impl {
         const char* error = dbus_message_get_type(m) == DBUS_MESSAGE_TYPE_ERROR ? dbus_message_get_error_name(m) : "";
         ELOG("PhoneAudio", "connection request %s%s%s", error && *error ? "refused (" : "taken", error ? error : "?",
              error && *error ? ")" : "");
-        if (error && !strcmp(error, alreadyConnected)) {
+        const bool connected = error && (!*error || !strcmp(error, alreadyConnected));
+        if (connectAtStart) {
+            connected ? starting.audioConnected(starting.phone()) : starting.failed(monoMs());
+        } else if (connected && *error) {
             recall.connected(connectFunction, true, monoMs());
         }
     }
@@ -409,6 +416,16 @@ struct AlpsSppLink::Impl {
             } else {
                 ELOG("SPP", "%s instance=%u function=%llu status=%u reason=%u%s", member, instance,
                      (unsigned long long)function, status, reason, who);
+            }
+            if (!monitor && (function & PhoneAudioRecall::kAudio)) {
+                if (!connecting) {
+                    starting.audioGone(addr, reason == PhoneAudioRecall::kByCar);
+                } else if ((status & 0x7f) == 0) {
+                    starting.audioConnected(addr);
+                }
+            } else if (!monitor && connecting && function == 1 && instance == inst &&
+                       status == PhoneAudioStart::kLinkRefused) {
+                starting.linkRefused(addr, monoMs());
             }
             if (!monitor && phoneKnown && !memcmp(phone, addr, sizeof(phone))) {
                 const uint32_t now = monoMs();
@@ -984,10 +1001,22 @@ void AlpsSppLink::keepPhoneAudio(bool sessionRunning, uint32_t nowMs) {
         ELOG("PhoneAudio", "session over with the phone's %s still missing: left to the car",
              PhoneAudioRecall::name(missing));
     }
+    p_->starting.busy(sessionRunning || p_->link);
     const uint64_t function = p_->phoneKnown ? p_->recall.due(nowMs) : 0;
     if (!function) {
+        if (p_->starting.due(nowMs)) {
+            const bool asked = p_->askToConnect(p_->starting.phone(), PhoneAudioRecall::kAudio);
+            p_->connectAtStart = true;
+            if (!asked) {
+                p_->starting.failed(nowMs);
+            }
+            ELOG("PhoneAudio", "phone's %s: missing, its Android Auto link refused by the car; %s (request %u)",
+                 PhoneAudioRecall::name(PhoneAudioRecall::kAudio),
+                 asked ? "the Bluetooth stack is asked to connect it" : "request not sent", p_->starting.requests());
+        }
         return;
     }
+    p_->connectAtStart = false;
     const bool sent = p_->askToConnect(p_->phone, function);
     ELOG("PhoneAudio", "phone's %s: still missing %u s after the drop; %s (request %u)",
          PhoneAudioRecall::name(function), p_->recall.sinceDrop(nowMs) / 1000,
