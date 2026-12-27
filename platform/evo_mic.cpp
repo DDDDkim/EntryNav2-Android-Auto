@@ -53,6 +53,7 @@ struct timespec monotonicDeadline(unsigned ms) {
 EvoMic::EvoMic(uint32_t busyForMs)
     : busyForMs_(busyForMs),
       cb_(nullptr),
+      busy_(nullptr),
       user_(nullptr),
       lib_(nullptr),
       started_(false),
@@ -110,7 +111,7 @@ bool EvoMic::load() {
     return true;
 }
 
-bool EvoMic::start(DataCallback cb, void* user) {
+bool EvoMic::start(DataCallback cb, void* user, BusyCallback busy) {
     if (started_) {
         return true;
     }
@@ -118,6 +119,7 @@ bool EvoMic::start(DataCallback cb, void* user) {
         return false;
     }
     cb_ = cb;
+    busy_ = busy;
     user_ = user;
     quit_ = false;
     want_ = false;
@@ -206,6 +208,9 @@ void* EvoMic::openCapture(uint32_t& busyMs) {
             close_(pcm);
         }
         const bool busy = err == -EBUSY || err == -EAGAIN;
+        if (busy && busy_) {
+            busy_(user_);
+        }
         if (busy && busyMs < busyForMs_ && pauseWhileWanted(kBusyRetryMs)) {
             continue;
         }

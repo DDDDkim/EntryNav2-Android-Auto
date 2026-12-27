@@ -41,6 +41,10 @@ void (*loud)(int);
 int (*busyAnswers)();
 
 volatile size_t g_bytes;
+volatile int g_told;
+void onBusy(void*) {
+    g_told = g_told + 1;
+}
 void onSound(const uint8_t*, size_t n, void*) {
     g_bytes = g_bytes + n;
 }
@@ -260,12 +264,14 @@ int main(int argc, char** argv) {
         g_bytes = 0;
         LogCapture log;
         evo::EvoMic mic;
-        CHECK(mic.start(onSound, nullptr));
+        g_told = 0;
+        CHECK(mic.start(onSound, nullptr, onBusy));
         mic.request(true);
         sleepMs(150);
         CHECK(opens() == 0 && busyAnswers() >= 1 && busyAnswers() <= 2);
         sleepMs(550);  // 0.7 s: free at the fourth open, about 300 ms after the first
         CHECK(busyAnswers() == 3 && opens() == 1 && openNow() == 1 && g_bytes > 0);
+        CHECK(g_told == 3);  // told at each busy open, not once it is open
         CHECK(timedStop(mic) < kPromptMs && openNow() == 0);
         const std::string text = log.stop();
         const long waited = numberAfter(text, "open for the phone (mic1, after ");
