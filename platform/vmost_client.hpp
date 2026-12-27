@@ -102,6 +102,9 @@ const char kVmostConnectedSymbol[] = "connected";
 const char kVmostOwnAddressFunction[] = "vmostOwnAddrGet";
 // Optional too: without it, the cluster is only sent single messages.
 const char kVmostFlushFunction[] = "vmostMostPacketizerFlush";
+// And these: a block served by us. vmostd hands its owner the requests made to it, and refuses a second owner.
+const char kVmostBlockRegisterFunction[] = "vmostFblockRegister";
+const char kVmostBlockDeregisterFunction[] = "vmostFblockDeregister";
 
 // libvmostclient with its functions resolved. The library keeps static state and GLib objects: only a short session
 // unloads it (evo_wlan); the controller reader keeps it until the process exits. Nothing is unloaded on destruction.
@@ -124,6 +127,9 @@ public:
     int connect(VmostCallback cb, void* user, int flags);
     int shadowRegister(uint8_t fblock, uint8_t inst);
     int shadowDeregister(uint8_t fblock, uint8_t inst);
+    // kVmostBlockRegisterFunction and its reverse; kNoFunction when the library lacks them.
+    int blockRegister(uint8_t fblock, uint8_t inst);
+    int blockDeregister(uint8_t fblock, uint8_t inst);
     // kVmostOwnAddressFunction, only while the library holds its connection, as a registration; kNoFunction when the
     // library lacks it. *addr is set only on 0.
     enum { kNoFunction = -1 };
@@ -152,6 +158,8 @@ private:
     int (*disconnect_)();
     int (*send_)(void*);
     int (*ownAddress_)(uint16_t*);                                  // optional, or null
+    int (*blockRegister_)(uint8_t, uint8_t);                        // optional, or null
+    int (*blockDeregister_)(uint8_t, uint8_t);                      // optional, or null
     int (*flush_)(uint16_t, uint8_t, uint8_t, uint16_t, uint32_t);  // optional, or null
     const volatile int* libraryConnected_;                          // the library's 'connected', or null
     bool open_;                                                     // between a successful connect() and disconnect()
@@ -172,6 +180,13 @@ public:
     virtual ~VmostPort() {}
     virtual int send(VmostMsgOut& m) = 0;  // 0: handed to vmostd
     virtual int shadow(uint8_t fblock, uint8_t inst, bool on) = 0;
+    // A block of our own, or given back (VmostClient::blockRegister); 0: done.
+    virtual int registerBlock(uint8_t fblock, uint8_t inst, bool on) {
+        (void)fblock;
+        (void)inst;
+        (void)on;
+        return VmostClient::kNoFunction;
+    }
     virtual void pump(int ms) = 0;          // reads what arrives for that long; only when the reader is closing
     virtual bool linked() { return true; }  // the connection still holds (a refused send may be tried again)
     // vmostd's packetizer (VmostClient::packetizerFlush); without it, nothing may be sent on kMostPacketChannel.
@@ -193,6 +208,11 @@ public:
     virtual void onMessage(const VmostMsgView& m) = 0;
     virtual int dueInMs(uint32_t nowMs) const = 0;  // how soon tick() has work; the reader waits 100 ms at most
     virtual void tick(uint32_t nowMs, VmostPort& port) = 0;
+    // What it owes for the messages it got, sent while another peer's finish() pumps: tick() no longer comes then.
+    virtual void answer(uint32_t nowMs, VmostPort& port) {
+        (void)nowMs;
+        (void)port;
+    }
     virtual void finish(VmostPort& port) = 0;  // the connection closes right after
     virtual void connectionLost() {}           // instead of finish: the connection is gone, nothing can be sent
 };

@@ -92,6 +92,8 @@ VmostClient::VmostClient()
       disconnect_(nullptr),
       send_(nullptr),
       ownAddress_(nullptr),
+      blockRegister_(nullptr),
+      blockDeregister_(nullptr),
       flush_(nullptr),
       libraryConnected_(nullptr),
       open_(false),
@@ -122,8 +124,10 @@ VmostClient::Load VmostClient::load() {
     }
     // A data symbol: the library's own state, read only. Without it, linked() follows our calls alone.
     libraryConnected_ = static_cast<const volatile int*>(dlsym(lib_, kVmostConnectedSymbol));
-    resolve(lib_, kVmostOwnAddressFunction, ownAddress_);  // optional
-    resolve(lib_, kVmostFlushFunction, flush_);            // optional
+    resolve(lib_, kVmostOwnAddressFunction, ownAddress_);            // optional
+    resolve(lib_, kVmostFlushFunction, flush_);                      // optional
+    resolve(lib_, kVmostBlockRegisterFunction, blockRegister_);      // optional
+    resolve(lib_, kVmostBlockDeregisterFunction, blockDeregister_);  // optional
     open_ = false;
     skipNoted_ = false;
     return kLoaded;
@@ -142,6 +146,8 @@ void VmostClient::unload() {
     disconnect_ = nullptr;
     send_ = nullptr;
     ownAddress_ = nullptr;
+    blockRegister_ = nullptr;
+    blockDeregister_ = nullptr;
     flush_ = nullptr;
     libraryConnected_ = nullptr;
     open_ = false;
@@ -182,6 +188,20 @@ int VmostClient::shadowRegister(uint8_t fblock, uint8_t inst) {
 
 int VmostClient::shadowDeregister(uint8_t fblock, uint8_t inst) {
     return usable("vmostFblockShadowDeregister") ? shadowDeregister_(fblock, inst) : static_cast<int>(kNotConnected);
+}
+
+int VmostClient::blockRegister(uint8_t fblock, uint8_t inst) {
+    if (!blockRegister_) {
+        return kNoFunction;
+    }
+    return usable(kVmostBlockRegisterFunction) ? blockRegister_(fblock, inst) : static_cast<int>(kNotConnected);
+}
+
+int VmostClient::blockDeregister(uint8_t fblock, uint8_t inst) {
+    if (!blockDeregister_) {
+        return kNoFunction;
+    }
+    return usable(kVmostBlockDeregisterFunction) ? blockDeregister_(fblock, inst) : static_cast<int>(kNotConnected);
 }
 
 int VmostClient::ownAddress(uint16_t* addr) {
