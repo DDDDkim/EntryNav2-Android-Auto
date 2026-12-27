@@ -13,6 +13,8 @@
 
 namespace evo {
 
+class MicLevel;
+
 class EvoMic {
 public:
     using DataCallback = void (*)(const uint8_t*, size_t, void*);
@@ -35,7 +37,7 @@ private:
     bool load();
     void listen();
     void* openCapture(uint32_t& busyMs);
-    bool captureUntilClosed(void* pcm, unsigned long& frames, unsigned& errors);
+    bool captureUntilClosed(void* pcm, unsigned long& frames, unsigned& errors, MicLevel& level);
     bool wanted();
     bool pauseWhileWanted(unsigned ms);
     void restUntilAskedAgain(unsigned seen);
