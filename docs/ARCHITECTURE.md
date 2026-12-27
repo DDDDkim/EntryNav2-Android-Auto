@@ -61,6 +61,7 @@ The car side of the Android Auto protocol, with nothing specific to BMW.
 | `wireless_loop` | Loop waiting for the phone over Bluetooth, then for its Wi-Fi connection; has the Bluetooth stack cut the link the phone keeps after a lost session, so that it comes back |
 | `usb_loop`, `usb_accessory` | USB mode: spots an Android phone on the sockets, switches it to accessory mode |
 | `usb_bridge`, `usb_devfs` | USB mode: bridge between the phone (the kernel's usbfs) and the session, through a local socket |
+| `kernel_usb_log.hpp` | What the kernel said of the phone's USB port, read from `/dev/kmsg` for the lines that say how a connection began and ended; never the phone's name or serial number |
 | `service_contract.hpp` | Paths and name of the command channel shared by the iDrive app, the supervisor and the service |
 | `evo_video`, `evo_ilm`, `omap_dmabuf` | Decoding and display of the video, management of its layer |
 | `evo_pill`, `volume_pill.hpp` | Volume overlay above Android Auto: Wayland client, drawing |
