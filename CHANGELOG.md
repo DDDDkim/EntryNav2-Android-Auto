@@ -13,6 +13,34 @@ QEMU with the car's libraries).
 
 ## [Unreleased]
 
+## [1.2.0-rc.9] - 2026-12-27 · PC
+
+Release candidate. For a driver: the *Android Auto sound* box now works in cars without BMW's CarPlay, those without
+Wi-Fi included, so that music plays through the car's own route and guidance is heard over the radio. An earlier form of
+it was tried in three such cars; this one was tested on PC only. Nothing changes in a car whose CarPlay is activated.
+1.2.0-alpha.2 was a test build with that earlier form, published from a side branch. Installs from a USB stick on a car
+that runs 0.13.0-rc.10 or later.
+
+### Added
+
+- *Android Auto sound* in a car without BMW's CarPlay, or with a unit without Wi-Fi: the box had no effect there, as the
+  car plays that sound only from a source that BMW's CarPlay serves. The service now serves it where CarPlay doesn't,
+  and gives it back when Android Auto stops; CarPlay, where it is activated, is never touched. After a cold start the
+  phone waits for it, 5 seconds at most, instead of staying on Bluetooth for the drive. Found and first written by
+  oguzkarcan, co-author. The earlier form was tried in an F20 (oguzkarcan), an F30 of 2017 (kolosov: music, prompts over
+  FM, a call) and an X2 F39 of 2019 (Tishkin); how the car's CarPlay setting is read was tested on PC only
+  ([#488](https://github.com/Jiraiya43/EntryNav2-Android-Auto/pull/488)).
+
+### Changed
+
+- The log line that ends each capture for the Assistant says how loud the car's microphone was, in dB; no sound is
+  written. Tested on PC only ([#491](https://github.com/Jiraiya43/EntryNav2-Android-Auto/pull/491)).
+- Troubleshooting says to check the phone's Bluetooth audio when wireless Android Auto never comes, and two cars join
+  the compatibility page: an X1 F48 LCI of 2020 ([discussion
+  #483](https://github.com/Jiraiya43/EntryNav2-Android-Auto/discussions/483)) and an X2 F39 of 2019
+  ([#487](https://github.com/Jiraiya43/EntryNav2-Android-Auto/issues/487))
+  ([#492](https://github.com/Jiraiya43/EntryNav2-Android-Auto/pull/492)).
+
 ## [1.2.0-rc.8] - 2026-12-26 · PC
 
 Release candidate. For a driver: Android Auto's arrow, street and distance on the head-up display of a MINI whose
@@ -1386,7 +1414,8 @@ First public release. Tried in a 2019 BMW G20, iDrive software `202111011321`.
   been followed in a car.
 - See the [known limitations](ROADMAP.md#known-limits).
 
-[Unreleased]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/compare/v1.2.0-rc.8...HEAD
+[Unreleased]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/compare/v1.2.0-rc.9...HEAD
+[1.2.0-rc.9]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/releases/tag/v1.2.0-rc.9
 [1.2.0-rc.8]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/releases/tag/v1.2.0-rc.8
 [1.2.0-rc.7]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/releases/tag/v1.2.0-rc.7
 [1.2.0-rc.5]: https://github.com/Jiraiya43/EntryNav2-Android-Auto/releases/tag/v1.2.0-rc.5
