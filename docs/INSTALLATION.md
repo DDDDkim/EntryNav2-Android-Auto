@@ -125,7 +125,10 @@ still follows by itself when the unit does not take the request, after 2 minutes
 
 On iDrive: *Media*, then *Android Auto*, then *Start Android Auto*. The first time, pair the phone with the car over
 Bluetooth if it is not paired yet, and accept the car on the phone: Android Auto then joins the car's Wi-Fi by
-itself. The menu's *Start automatically* box starts Android Auto with iDrive.
+itself.
+
+Opening the menu never starts Android Auto by itself: press *Start Android Auto*, its first row. To have it start
+with the car instead, tick *Start automatically* in the same menu.
 
 Android Auto can also use a USB cable: tick *USB cable instead of wireless* in the same menu, see [USB](USB.md) (in
 French).
