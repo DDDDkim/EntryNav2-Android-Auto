@@ -673,7 +673,7 @@ names or Wi-Fi address in the logs. Installs from a USB stick since 0.13.0-rc.10
 - After an update from a USB stick, the unit now asks the unit's processor for a clean restart, as a BMW diagnostic
   tool does, instead of the restart that left the screen black for about 3 minutes. If it refuses, does not answer
   or cannot be reached, the restart is the one from before. The same by hand, with the car stopped:
-  `aa-supervisor --reboot` ([maintenance](docs/MAINTENANCE.md#restarting-the-unit-trial)). Tested on PC, not yet in a
+  `aa-supervisor --reboot` ([maintenance](docs/MAINTENANCE.md#restarting-the-unit)). Tested on PC, not yet in a
   car.
 
 ### Fixed

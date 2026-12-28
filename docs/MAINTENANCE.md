@@ -921,10 +921,11 @@ after finding the cause:
 
 ```sh
 rm -f /var/local/data/AA/app.disable /var/local/data/AA/app-guard
-reboot
+sync
+LD_LIBRARY_PATH=/usr/local/lib:/opt/hmi/lib:/usr/lib:/lib /opt/aa/aa-supervisor --reboot || reboot
 ```
 
-## Restarting the unit (trial)
+## Restarting the unit
 
 With the car stopped, `aa-supervisor --reboot` restarts the unit as after an update from a USB stick: a reset
 asked of the unit's processor (Cortex-M4), as a BMW diagnostic tool does, else the restart from before
