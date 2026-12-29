@@ -27,6 +27,8 @@
 #include "evo_pill.hpp"
 #include "evo_video.hpp"
 #include "kombi_most.hpp"
+#include "f56_live_peer.hpp"
+#include "f56_screen_capture.hpp"
 #include "kombi_nav.hpp"
 #include "media_recall.hpp"
 #include "peek_timing.hpp"
@@ -133,6 +135,9 @@ public:
     CarVehicle vehicle;  // the car's speed and readings (controller reader); destroyed after the session asking it
     aa::AASession session;
     EvoMic mic;                        // car mic for the Assistant (stopped before the session it posts to)
+    const bool f56Mode = evo::kombi::f56::Peer::optIn();
+    evo::kombi::f56::Peer f56;
+    evo::f56diag::Capture screenCapture;
     evo::kombi::MostHud kombiMost;     // F-series cluster over MOST, on the controller reader (destroyed after kombi)
     evo::kombi::OfferTap kombiOffers;  // the KOMBI's announced guidance port (destroyed after kombi)
     evo::kombi::Arrows kombi;          // AA turn-by-turn -> HUD/cluster arrows, SOME/IP 0xB006 to the KOMBI

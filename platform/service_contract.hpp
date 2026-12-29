@@ -20,6 +20,7 @@ constexpr char kService[] = "/opt/aa/entry-aad";
 constexpr char kDataDir[] = "/var/local/data/AA";
 constexpr char kAutostart[] = "/var/local/data/AA/autostart";         // present: Android Auto starts with iDrive
 constexpr char kMaintenance[] = "/var/local/data/AA/maintenance";     // present: the app and the service keep logs
+constexpr char kDdHudOn[] = "/var/local/data/AA/dd-hud-on"; // DD_HUD opt-in, absent by default
 constexpr char kKombiOff[] = "/var/local/data/AA/kombi-off";          // present: nothing is sent to the cluster
 constexpr char kKombiShown[] = "/var/local/data/AA/kombi-nav.shown";  // an arrow may be up; holds our instance's handle
 constexpr char kPhoneGps[] = "/var/local/data/AA/gps-telephone";      // present: the phone keeps its own GPS

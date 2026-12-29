@@ -137,6 +137,8 @@ public:
     int fileDescriptorGet(int* fd);
     int processMessages();
     int send(void* msg);
+    int f56Register(bool on);
+    int f56Flush();
     // kVmostFlushFunction: the messages waiting for that device's block, out as one packet of this function, a Set
     // (OpType 0). 0 when vmostd took it; kNoFunction when the library lacks it.
     bool canFlush() const { return flush_ != nullptr; }
@@ -188,6 +190,8 @@ public:
         return VmostClient::kNoFunction;
     }
     virtual void pump(int ms) = 0;          // reads what arrives for that long; only when the reader is closing
+    virtual int f56Register(bool) {return -1;}
+    virtual int f56Flush() {return -1;}
     virtual bool linked() { return true; }  // the connection still holds (a refused send may be tried again)
     // vmostd's packetizer (VmostClient::packetizerFlush); without it, nothing may be sent on kMostPacketChannel.
     virtual bool canFlush() { return false; }

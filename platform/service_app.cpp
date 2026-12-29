@@ -209,6 +209,18 @@ ServiceApp::Turn ServiceApp::turn(bool service) {
             pthread_mutex_unlock(&mu);
         }
     }
+    if(f56Mode){
+        const WheelSpeed wheel=vehicle.wheelSpeed();
+        const aa::CarReadings r=vehicle.readings();
+        const bool park=r.hasGear&&r.gear==aa::kGearPark;
+        const bool backwards=r.hasGear&&r.gear==aa::kGearReverse;
+        using evo::kombi::f56::Motion;
+        const Motion motion=backwards?Motion::Reverse:wheel.valid()&&wheel.raw!=0?Motion::Moving:park?Motion::Park:
+            wheel.valid()&&wheel.raw==0?Motion::WheelZero:r.hasParkingBrake&&r.parkingBrake?Motion::Brake:Motion::Unknown;
+        f56.observe(t.active,motion);
+        // A snapshot request is only accepted with verified park and visible AA.
+        if(screenCapture.tick(nowMs,t.onScreen&&t.pictureUp&&motion==Motion::Park,park))session.postKeyframeRequest();
+    }
     return t;
 }
 
@@ -229,6 +241,7 @@ bool ServiceApp::refreshAdvertisementIfIdle(bool service, SppSnapshotReader& rea
 void ServiceApp::frame(uint32_t, const uint8_t* data, size_t len, uint64_t pts, void* user) {
     ServiceApp* a = static_cast<ServiceApp*>(user);
     if (a->videoEnabled) {
+        if(a->f56Mode)a->screenCapture.frame(data,len);
         // Phone frames never wait for mu: the main loop holds it while LayerManagerControl runs (show/hide,
         // opacity), which would stall the picture.
         ++a->videoFrames;
@@ -301,6 +314,7 @@ bool ServiceApp::carStill() const {
 void ServiceApp::codec(const uint8_t* data, size_t len, void* user) {
     ServiceApp* a = static_cast<ServiceApp*>(user);
     if (a->videoEnabled) {
+        if(a->f56Mode)a->screenCapture.codec(data,len);
         // The frames that still wait belong to the stream before this config, and none is in the decoder's feed while
         // the config changes (platform/picture_delay.hpp).
         a->pictureDelay.drop();
@@ -616,6 +630,7 @@ void ServiceApp::micBusy(void* user) {
 // AA navigation status (ch 10): next maneuver for the cluster/HUD. Session thread: non-blocking.
 void ServiceApp::navStatus(uint16_t msgId, const uint8_t* body, size_t len, void* user) {
     ServiceApp* a = static_cast<ServiceApp*>(user);
+    if(a->f56Mode){a->f56.nav(msgId,body,len);return;}
     evo::kombi::Arrows::onNavStatus(msgId, body, len, &a->kombi);
     evo::kombi::MostHud::onNavStatus(msgId, body, len, &a->kombiMost);  // F-series cluster over MOST
 }
@@ -650,6 +665,8 @@ void ServiceApp::ended(void* user) {
     a->carPlaySource.sessionEnded();  // CARPLAY's own track details back, if ours were shown
     a->kombi.onSessionEnded();
     a->kombiMost.onSessionEnded();
+    a->f56.ended();
+    a->screenCapture.ended();
     const bool goodbye = a->session.phoneSaidGoodbye();
     pthread_mutex_lock(&a->mu);
     a->focus = false;

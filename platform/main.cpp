@@ -441,12 +441,14 @@ int main(int argc, char** argv) {
             app.carAudio.refuseStart("the iDrive controller's vMOST reader does not run (--input off)");
         }
     }
+    if(!app.f56Mode){
     app.kombi.attachMost(&app.kombiMost);  // F-series: the cluster's MOST fields, through the controller reader
     app.kombiOffers.open();                // the KOMBI's port as it announces it; unreadable: the G20's 30502
     app.kombi.attachOffers(&app.kombiOffers);
     // HUD/cluster arrows; the BMW navigation wins over them, and its guidance stops for the phone's
     // (bmw-guidance-keep).
     app.kombi.start(evo::kombi::probeBmwGuidance, evo::kombi::stopBmwGuidance);
+    }
     evo::CarGpsReader carGps;
     evo::CarGpsFeed gpsFeed;
     gpsFeed.keepLogs(logsKept);  // the wheel speed's changes, one line each
@@ -543,7 +545,7 @@ int main(int argc, char** argv) {
                 fclose(f);
             }
         }
-        knob.addPeer(&app.kombiMost);
+        if(app.f56Mode){ELOG("F56HUD","temporary F56 test enabled / DD_HUD");knob.addPeer(&app.f56);}else knob.addPeer(&app.kombiMost);
         app.carAudio.keepLogs(logsKept);  // the maintenance profile: the exchange with the car step by step
         // The source behind the sound's routes: CARPLAY's, or the service's where nobody serves it.
         app.carAudio.setSource(evo::CarPlaySource::owner, &app.carPlaySource);
@@ -566,7 +568,7 @@ int main(int argc, char** argv) {
         // wheel speed where the car's position goes to the phone.
         static_assert(evo::EvoKnob::kMaxPeers >= 4,
                       "the cluster's fields, the sound's routes, CarPlay's source and the vehicle block");
-        app.vehicle.readWheelSpeed(evo::carGpsPresent());
+        app.vehicle.readWheelSpeed(evo::carGpsPresent()||app.f56Mode);
         app.vehicle.keepLogs(logsKept);  // the maintenance profile: a line at each change of a reading
         knob.addPeer(&app.vehicle);
         if (!knob.start(input, evo::ServiceApp::knobEvent, &app)) {

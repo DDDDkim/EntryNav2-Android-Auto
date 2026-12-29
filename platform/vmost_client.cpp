@@ -235,6 +235,19 @@ int VmostClient::packetizerFlush(uint16_t addr, uint8_t fblock, uint8_t inst, ui
     return flush_ ? flush_(addr, fblock, inst, fkt, kMostOpSet) : static_cast<int>(kNoFunction);
 }
 
+int VmostClient::f56Register(bool on) {
+    if(!usable("F56 register")||!lib_)return kNotConnected;
+    typedef int (*Fun)(uint8_t,uint8_t);
+    Fun fn=reinterpret_cast<Fun>(dlsym(lib_,on?"vmostFblockRegister":"vmostFblockDeregister"));
+    return fn?fn(0x52,0):-1;
+}
+int VmostClient::f56Flush() {
+    if(!usable("F56 packetizer")||!lib_)return kNotConnected;
+    typedef int (*Fun)(uint16_t,uint8_t,uint8_t,uint16_t,uint32_t);
+    Fun fn=reinterpret_cast<Fun>(dlsym(lib_,"vmostMostPacketizerFlush"));
+    return fn?fn(0x0101,0x82,0,0x300,0):-1;
+}
+
 int VmostClient::disconnect() {
     if (!open_) {
         return 0;  // never connected, or already let go

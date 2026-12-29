@@ -299,6 +299,8 @@ public:
 private:
     // VmostPort, for the peer
     int send(VmostMsgOut& m) override;
+    int f56Register(bool on) override {return vmost_.f56Register(on);}
+    int f56Flush() override {return vmost_.f56Flush();}
     int shadow(uint8_t fblock, uint8_t inst, bool on) override;
     int registerBlock(uint8_t fblock, uint8_t inst, bool on) override;
     void pump(int ms) override;
