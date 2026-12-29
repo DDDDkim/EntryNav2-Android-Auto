@@ -304,8 +304,17 @@ During a session the sound never ends or delays Android Auto:
   since, in Android Auto or in iDrive, no call (nor in the last 10 s), no Assistant, the route not refused, taken or
   lost. A phone that was not playing, or says nothing of it, is sent nothing. When iDrive brings its Bluetooth audio
   back (above), the second switch may pause the phone too: once per switch then, twice a session at most. In the log,
-  the session's `key -> phone: key=126 down (sent)`, which nothing else sends, and with *Keep logs* `played on after
+  the session's `key -> phone: key=126 down (sent)`, and with *Keep logs* `played on after
   Bluetooth` on the next `[Session]` line. Not tried in a car yet.
+- The music pauses while the car is muted, and plays on when the sound comes back, as iDrive does with its own Bluetooth
+  audio ([#393](https://github.com/Jiraiya43/EntryNav2-Android-Auto/issues/393), `platform/mute_pause.hpp`). The mute is
+  read, not guessed from the audio knob: it is connection `0x008` in the car's table, beside `0x315`, 0.2 to 0.5 s after
+  the press (21 presses out of 21 in the logs of two G20s). The phone is sent the "pause" key
+  (`KEYCODE_MEDIA_PAUSE`, 127), then the "play" key once `0x008` has left, by a second press or a volume step. Only if
+  the phone said it was playing, and only what the mute did is undone: played on, stopped or changed by the driver
+  meanwhile, a call, another source picked in iDrive or the end of the session, and nothing is sent. A car already muted
+  when the music comes is left alone. While the Assistant listens or answers, the play waits. In the log: `table
+  changed: 008 …`, then `key -> phone: key=127 down (sent)` and `key=126`. Not tried in a car yet.
 - The phone's music is acked as the car plays it, not as it arrives: a message is acked once what the car's output
   still has to take, up to the end of that message, is the music's base latency (below) less 100 ms or less: 700 ms over
   the unit's own Wi-Fi, 100 ms over USB (in bytes of the music's format). What the music clock's latency is above its
