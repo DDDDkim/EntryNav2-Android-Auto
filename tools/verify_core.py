@@ -12,7 +12,7 @@ HEADER = "SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0"
 SOURCE_DIRS = ("core", "platform", "hmiapp", "tools", "tests")
 SUFFIXES = {".c", ".cpp", ".h", ".hpp", ".py", ".sh"}
 # Data this project did not write: these files say where they come from instead of carrying the project's notice.
-THIRD_PARTY = {"core/include/dhu_sdp.h", "core/include/hu_certificate.h"}
+THIRD_PARTY = {"core/include/dhu_sdp.h", "core/include/hu_certificate.h", "platform/f56_regular_glyphs.hpp"}
 ORIGIN = "Not written by this project"
 
 
