@@ -38,6 +38,8 @@ KOMBI_SRC = platform/kombi_phone.cpp platform/kombi_display.cpp platform/kombi_s
             platform/kombi_client.cpp platform/kombi_guide.cpp platform/kombi_nav.cpp platform/kombi_most.cpp \
             platform/kombi_most_layout.cpp platform/kombi_offer.cpp
 KOMBI_OBJ = $(KOMBI_SRC:.cpp=.o)
+F56_SRC = platform/f56_live_plan.cpp platform/f56_live_peer.cpp
+F56_OBJ = $(F56_SRC:.cpp=.o)
 # Android Auto over a USB cable: the kernel's usbfs, the accessory switch, the bridge to the session, the loop.
 USB_SRC = platform/usb_devfs.cpp platform/usb_accessory.cpp platform/usb_bridge.cpp platform/usb_loop.cpp
 USB_OBJ = $(USB_SRC:.cpp=.o)
@@ -45,7 +47,7 @@ DAEMON_SRC = platform/alps_spp.cpp platform/alps_spp_codec.cpp platform/evo_ap.c
              platform/evo_ap_config.cpp platform/evo_spp_snapshot.cpp platform/evo_touch.cpp platform/evo_knob.cpp \
              platform/vmost_client.cpp platform/evo_control.cpp platform/evo_sdr_sensors.cpp platform/evo_mic.cpp \
              platform/car_audio.cpp platform/carplay_source.cpp platform/aux_source.cpp platform/evo_audio_out.cpp \
-             $(KOMBI_SRC) platform/evo_bmw_guidance.cpp platform/evo_pill.cpp platform/peek_timing.cpp platform/wireless_loop.cpp platform/service_app.cpp \
+             $(KOMBI_SRC) $(F56_SRC) platform/evo_bmw_guidance.cpp platform/evo_pill.cpp platform/peek_timing.cpp platform/wireless_loop.cpp platform/service_app.cpp \
              platform/main.cpp platform/wifi_link.cpp platform/car_vehicle.cpp platform/vehicle_id.cpp $(USB_SRC)
 DAEMON_OBJ = $(CORE_OBJ) $(DAEMON_SRC:.cpp=.o)
 SUPERVISOR_OBJ = tools/aa_supervisor.o platform/evo_spp_snapshot.o platform/alps_spp.o platform/alps_spp_codec.o \
@@ -58,7 +60,7 @@ ARM_OBJ = $(sort $(DAEMON_OBJ) $(PLATFORM_OBJ) $(SUPERVISOR_OBJ) $(CHECK_OBJ) $(
 # The service's modules tests/test_wireless_lifecycle.cpp links around its fake Alps link and handshake.
 LIFECYCLE_OBJ = $(PLATFORM_OBJ) platform/evo_touch.o platform/evo_knob.o platform/vmost_client.o platform/evo_control.o \
                 platform/evo_mic.o platform/car_audio.o platform/carplay_source.o platform/aux_source.o \
-                platform/evo_audio_out.o platform/evo_pill.o $(KOMBI_OBJ) platform/evo_bmw_guidance.o platform/peek_timing.o \
+                platform/evo_audio_out.o platform/evo_pill.o $(KOMBI_OBJ) $(F56_OBJ) platform/evo_bmw_guidance.o platform/peek_timing.o \
                 platform/wifi_link.o platform/car_vehicle.o $(USB_OBJ)
 
 VIDEO_LIBS = -l:libxsvideo.so.4 -l:libdrm_omap.so.1 -l:libdrm.so.2 -lpthread -lrt
@@ -646,3 +648,13 @@ clean:
 	    tests/test-* tests/evo-check-host tests/*.so
 
 -include $(ARM_OBJ:.o=.d) $(HMI_OBJ:.o=.d)
+
+.PHONY: test-f56-host
+test-f56-host:
+	$(HOST_CXX) $(HOST_FLAGS) tests/test_f56_live_plan.cpp platform/f56_live_plan.cpp $(KOMBI_SRC) -o tests/test-f56-plan
+	./tests/test-f56-plan
+
+.PHONY: test-f56-peer-host
+test-f56-peer-host:
+	$(HOST_CXX) $(HOST_FLAGS) -DF56_HOST_TEST tests/test_f56_live_peer.cpp $(F56_SRC) $(KOMBI_SRC) -o tests/test-f56-peer
+	./tests/test-f56-peer
