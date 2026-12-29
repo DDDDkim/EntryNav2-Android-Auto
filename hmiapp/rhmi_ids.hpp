@@ -39,6 +39,7 @@ const unsigned kActUpdate = 29;
 const unsigned kActPhoneGps = 30;
 const unsigned kActPhoneAudio = 23;  // never 31: the start row's text model has it (unique ids, tests/test_rhmi_ids.py)
 const unsigned kActLargerText = 19;
+const unsigned kActDdHud = 101;
 
 // ---- the entry button ----------------------------------------------------------------------------------------------
 const unsigned kEntryTextModel = 3;
@@ -58,6 +59,8 @@ const unsigned kAutostartModel = 34;
 const unsigned kUsbCableModel = 38;
 const unsigned kPhoneGpsModel = 44;    // "Use the phone's GPS" checkbox
 const unsigned kPhoneAudioModel = 46;  // "Android Auto sound (experimental)" checkbox
+const unsigned kDdHudModel = 102;
+const unsigned kDdHudComponent = 104;
 const unsigned kLargerTextModel = 49;  // "Larger text and icons" checkbox
 const unsigned kKeepLogsModel = 33;    // "Keep logs" checkbox
 const unsigned kCopyLogsModel = 42;    // the copy button's text, one of these:

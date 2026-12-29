@@ -47,6 +47,7 @@ TEXTS = {
     19: "Use the phone's GPS",
     28: "Android Auto sound (experimental)",
     29: "Larger text and icons",
+    65: "DD_HUD",
     40: "Copy logs to USB stick",
     41: "Copying logs...",
     42: "Logs copied to the USB stick",

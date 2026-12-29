@@ -28,6 +28,9 @@
 // Uninstall: delete the plugin folder and reboot.
 #include <cxxabi.h>
 #include <dlfcn.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <errno.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <string.h>
@@ -38,6 +41,7 @@
 #include "../platform/log_copy.hpp"
 #include "../platform/media_recall.hpp"
 #include "../platform/service_contract.hpp"
+#include "../platform/nav_coding.hpp"
 #include "app_guards.hpp"
 #include "app_log.hpp"
 #include "bmw_framework.hpp"
@@ -240,6 +244,30 @@ void setConnectingAnimation(bmw::PluginApp* app, bool on) {
 
 // ---- the entry button and the menu ----------------------------------------------------------------------------------
 bool g_settingsShown = false;
+bool ddLine(const char* path,const char* expected){
+    char b[80]={}; FILE* f=fopen(path,"r"); if(!f)return false;
+    bool read=fgets(b,sizeof b,f)!=nullptr;fclose(f);
+    b[strcspn(b,"\r\n")]=0;return read&&!strcmp(b,expected);
+}
+bool ddSupported(){
+    char b[8]={};FILE* f=fopen(contract::kNavigationFile,"r");if(!f)return false;
+    bool read=fgets(b,sizeof b,f)!=nullptr;fclose(f);int n=-1;
+    return read&&aa::parseNavigationVariant(b,n)&&!aa::factoryNavigation(n)&&
+        ddLine("/etc/version","202111011321")&&ddLine(contract::kBrandFile,"MINI")&&ddLine(contract::kSeriesFile,"F56");
+}
+bool ddOn(){
+    struct stat st;
+    return lstat(contract::kDdHudOn,&st)==0&&S_ISREG(st.st_mode)&&st.st_uid==0&&ddLine(contract::kDdHudOn,"DD_HUD=1");
+}
+bool ddSet(bool on){
+    if(!on)return unlink(contract::kDdHudOn)==0||errno==ENOENT;
+    int fd=open(contract::kDdHudOn,O_WRONLY|O_CREAT|O_EXCL|O_CLOEXEC|O_NOFOLLOW,0644);
+    if(fd<0)return false;
+    const char value[]="DD_HUD=1\n";bool ok=write(fd,value,sizeof value-1)==ssize_t(sizeof value-1)&&fsync(fd)==0;
+    if(close(fd)!=0)ok=false;
+    if(!ok||!ddOn()){unlink(contract::kDdHudOn);return false;}
+    return true;
+}
 void showSettings(bmw::PluginApp* app) {
     app->updateModel(kAutostartModel, autostartOn());
     app->updateModel(kUsbCableModel, usbCableOn());
@@ -247,6 +275,8 @@ void showSettings(bmw::PluginApp* app) {
     app->updateModel(kPhoneAudioModel, phoneAudioOn());
     app->updateModel(kLargerTextModel, largerTextOn());
     app->updateModel(kKeepLogsModel, keepLogsOn());
+    app->updateModel(kDdHudModel,ddOn());
+    app->setProperty(kDdHudComponent,kPropVisible,bmw::Parcel(ddSupported()));
     g_settingsShown = true;
 }
 PendingRestart
@@ -457,6 +487,23 @@ bool onLargerTextToggle(void*, const bmw::Parcel&) {
     } catch (...) {
         alog("exception in onLargerTextToggle");
     }
+    return true;
+}
+
+// DD_HUD: independent of factory navigation and the existing AA settings.
+bool onDdHudToggle(void*,const bmw::Parcel&){
+    try{
+        if(!g_runApp)return true;
+        if(!ddSupported()||guardedByOverlay("DD_HUD")||callActive()||lastGear()!=3||
+           g_update.holdsAndroidAuto()||access("/tmp/f56-hud-enable",F_OK)==0||
+           access(contract::kKombiOff,F_OK)==0){
+            alog("DD_HUD ignored: unsupported / not in P / active call / test flag / cluster disabled");
+        }else if(ddSet(!ddOn())){
+            alog("DD_HUD %s",ddOn()?"ON":"OFF");
+            restartForSetting("DD_HUD");
+        }else alog("DD_HUD setting write failed");
+        showSettings(g_runApp);
+    }catch(abi::__forced_unwind&){throw;}catch(...){alog("exception in DD_HUD");}
     return true;
 }
 
@@ -782,6 +829,7 @@ bool appOnInit(bmw::PluginApp* self) {
         addAction(self, kActPhoneGps, &onPhoneGpsToggle);
         addAction(self, kActPhoneAudio, &onPhoneAudioToggle);
         addAction(self, kActLargerText, &onLargerTextToggle);
+        addAction(self, kActDdHud, &onDdHudToggle);
         addAction(self, kActKeepLogs, &onKeepLogsToggle);
         addAction(self, kActCopyLogs, &onCopyLogs);
         addAction(self, kActUpdate, &onUpdate);
