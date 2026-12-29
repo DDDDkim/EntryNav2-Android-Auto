@@ -159,6 +159,12 @@ language changed in iDrive's settings shows at the next drawing of the arrow, on
 iDrive numbers its languages: 1 German, 2 English (UK), 3 English (US), 4 Spanish, 5 Italian, 6 French, 14 Russian,
 15 French (Canada), 16 Spanish (US), 17 Portuguese, 18 Polish, 20 Turkish; `other` in the lines for the rest.
 
+On the F series' MOST cluster, where the service draws the arrow itself, the exit's arrow leaves the ring where the exit
+is, to the nearest 45 degrees, and the way to it is white. Until then every roundabout showed an exit straight ahead
+([#508](https://github.com/Jiraiya43/EntryNav2-Android-Auto/issues/508)). When the phone doesn't give the exit's angle,
+the ring shows only the way round it, and no exit. The line `[KombiMost] maneuver: direction 15 (exit at 90), …` has the
+angle: 90 is the right in right-hand traffic, 180 ahead, 270 the left; without `(exit at …)`, the phone gave none.
+
 To be checked in a car, with *Keep logs* ticked: the `CDS vehicle.language` line in `app.log` with iDrive's language;
 a roundabout during a Google Maps guidance, its exit in that language on the cluster; iDrive's language changed during
 the guidance, the next arrow in the new one.
