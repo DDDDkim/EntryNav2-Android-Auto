@@ -524,8 +524,8 @@ The app asks iDrive for that dispatcher (`CHmiProcUnit::getDispatcher`), and use
 iDrive's `CHmiDispatcher`. Its place in the proc unit depends on the iDrive software: `+0xCC` on `202111011321`,
 `+0x1AC` on `201811150004`. 1.0.0 read it at `+0xCC` on every software: on an F22 with `201811150004` that was other
 memory, and iDrive froze at the press of the voice key with Android Auto on screen and had to be restarted by hand.
-1.1.0 then left the key to iDrive on that software and older ones. Asking iDrive for the dispatcher has not been tried
-in a car with that software yet.
+1.1.0 then left the key to iDrive on that software and older ones. Asking iDrive for the dispatcher, since 1.2.0-rc.2,
+opens the Assistant without a freeze on an F20 and an F22 with that software.
 
 What it logs:
 
